@@ -1,4 +1,4 @@
-package com.hackforge.backend.entity;
+package com.backend.hackforge.entity;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;

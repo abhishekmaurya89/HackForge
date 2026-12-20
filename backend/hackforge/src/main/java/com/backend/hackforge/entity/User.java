@@ -1,4 +1,4 @@
-package com.hackforge.backend.entity;
+package com.backend.hackforge.entity;
 
 import com.hackforge.backend.enums.UserRole;
 import jakarta.persistence.*;
