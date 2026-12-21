@@ -29,6 +29,12 @@ public class AuthService {
 
     @Transactional
     public AuthResponse register(RegisterRequest request){
+        UserRole role=switch (request.getRole()){
+            case "PARTICIPANT"->UserRole.PARTICIPANT;
+            case "ORGANIZER"->UserRole.ORGANIZER;
+            case "JUDGE"->UserRole.JUDGE;
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose Participant or Organizer");
+        };
         String email=request.getEmail().trim().toLowerCase(Locale.ROOT);
         if (userRepository.findByEmail(email).isPresent()){
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Email already registered");
@@ -42,7 +48,7 @@ public class AuthService {
         return generateAuthResponse(user);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public AuthResponse login(LoginRequest request) {
         String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
         User user = userRepository.findByEmail(email)

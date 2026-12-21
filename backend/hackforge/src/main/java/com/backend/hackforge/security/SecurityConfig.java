@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -14,6 +15,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder(){
@@ -31,6 +33,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth->auth
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/auth/login","/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/users/judges").hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.POST,"/api/hackathons").hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.POST,"/api/hackathons").hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.GET,"/api/hackathons/mine","/api/hackathons/{id}/submissions").hasAnyRole("JUDGE","ORGANIZER")
                         .requestMatchers(HttpMethod.GET,"/api/hackathons","/api/hackathons/{id}").permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(exception->exception

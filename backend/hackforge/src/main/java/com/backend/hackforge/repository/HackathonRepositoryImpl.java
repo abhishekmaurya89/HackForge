@@ -3,11 +3,14 @@ package com.backend.hackforge.repository;
 
 import com.backend.hackforge.entity.Hackathon;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public class HackathonRepositoryImpl implements HackathonRepository{
 
     private final EntityManager entityManager;
@@ -28,8 +31,13 @@ public class HackathonRepositoryImpl implements HackathonRepository{
     }
 
     @Override
+    public Hackathon findByIdForUpdate(Long id) {
+        return entityManager.find(Hackathon.class,id, LockModeType.PESSIMISTIC_WRITE);
+    }
+
+    @Override
     public List<Hackathon> findAll() {
-        TypedQuery<Hackathon> query=entityManager.createQuery("select h from h Hackathon order by h.startDate desc",Hackathon.class);
+        TypedQuery<Hackathon> query=entityManager.createQuery("select h from Hackathon h order by h.startDate desc",Hackathon.class);
         return query.getResultList();
     }
 

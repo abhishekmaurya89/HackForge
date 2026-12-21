@@ -9,6 +9,7 @@ import java.util.List;
 public interface HackathonRepository {
      Hackathon save(Hackathon hackathon);
      Hackathon findById(Long id);
+     Hackathon findByIdForUpdate(Long id);
      List<Hackathon> findAll();
      List<Hackathon> findByOrganizerId(Long organizerId);
      List<Hackathon> findByJudgeId(Long judgeId);
