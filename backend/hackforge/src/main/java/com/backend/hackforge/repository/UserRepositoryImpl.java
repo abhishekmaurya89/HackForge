@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class UserRepositoryImpl implements UserRepository{
@@ -31,10 +32,10 @@ public class UserRepositoryImpl implements UserRepository{
     }
 
     @Override
-    public User findByEmail(String email) {
+    public Optional<User> findByEmail(String email) {
         TypedQuery<User>query=entityManager.createQuery("SELECT u FROM User u WHERE u.email=:email",User.class);
         query.setParameter("email",email);
-        return query.getSingleResult();
+        return query.getResultList().stream().findFirst();
     }
 
     @Override
