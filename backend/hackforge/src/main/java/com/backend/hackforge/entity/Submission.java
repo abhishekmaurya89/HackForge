@@ -1,6 +1,5 @@
 package com.backend.hackforge.entity;
 
-import com.hackforge.backend.enums.MilestoneType;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -17,10 +16,6 @@ public class Submission {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "team_id",nullable = false)
     private Team team;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "milestone_type",nullable = false)
-    private MilestoneType milestoneType;
 
     @Column(name = "description", nullable = false)
     private String description;
@@ -58,14 +53,6 @@ public class Submission {
 
     public void setTeam(Team team) {
         this.team = team;
-    }
-
-    public MilestoneType getMilestoneType() {
-        return milestoneType;
-    }
-
-    public void setMilestoneType(MilestoneType milestoneType) {
-        this.milestoneType = milestoneType;
     }
 
     public String getDescription() {

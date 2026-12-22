@@ -32,14 +32,14 @@ public class Hackathon {
     @Column(name = "endDate",nullable = false)
     private LocalDateTime endDate;
 
-    @Column(name = "milestoneOneDeadline",nullable = false)
-    private LocalDateTime milestoneOneDeadline;
-
-    @Column(name = "milestoneTwoDeadline",nullable = false)
-    private LocalDateTime milestoneTwoDeadline;
-
     @Column(name = "maxTeamSize",nullable = false)
     private Integer maxTeamSize;
+
+    @Column(nullable = false,length = 2000)
+    private String problemStatement;
+
+    @Column(nullable = false,length = 1000)
+    private String expectedOutcome;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "organizer_id", nullable = false)
@@ -92,14 +92,6 @@ public class Hackathon {
         this.theme = theme;
     }
 
-    public LocalDateTime getMilestoneOneDeadline() {
-        return milestoneOneDeadline;
-    }
-
-    public void setMilestoneOneDeadline(LocalDateTime milestoneOneDeadline) {
-        this.milestoneOneDeadline = milestoneOneDeadline;
-    }
-
     public LocalDateTime getEndDate() {
         return endDate;
     }
@@ -124,13 +116,7 @@ public class Hackathon {
         this.registrationDeadline = registrationDeadline;
     }
 
-    public LocalDateTime getMilestoneTwoDeadline() {
-        return milestoneTwoDeadline;
-    }
 
-    public void setMilestoneTwoDeadline(LocalDateTime milestoneTwoDeadline) {
-        this.milestoneTwoDeadline = milestoneTwoDeadline;
-    }
 
     public Integer getMaxTeamSize() {
         return maxTeamSize;
@@ -162,5 +148,21 @@ public class Hackathon {
 
     public void setResultPublished(boolean resultPublished) {
         this.resultPublished = resultPublished;
+    }
+
+    public String getProblemStatement() {
+        return problemStatement;
+    }
+
+    public void setProblemStatement(String problemStatement) {
+        this.problemStatement = problemStatement;
+    }
+
+    public String getExpectedOutcome() {
+        return expectedOutcome;
+    }
+
+    public void setExpectedOutcome(String expectedOutcome) {
+        this.expectedOutcome = expectedOutcome;
     }
 }

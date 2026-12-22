@@ -1,7 +1,6 @@
 package com.backend.hackforge.repository;
 
 import com.backend.hackforge.entity.Submission;
-import com.hackforge.backend.enums.MilestoneType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;

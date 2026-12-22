@@ -13,18 +13,18 @@ public class Team {
     @Column(name = "id")
     private Long id;
 
-   @Column(name = "name",nullable = false)
-   private String name;
+    @Column(name = "name", nullable = false)
+    private String name;
 
-    @Column(name = "inviteCode",nullable = false,unique = true)
+    @Column(name = "inviteCode", nullable = false, unique = true)
     private String inviteCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "hackathon_id",nullable = false)
+    @JoinColumn(name = "hackathon_id", nullable = false)
     private Hackathon hackathon;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "leader_id",nullable = false)
+    @JoinColumn(name = "leader_id", nullable = false)
     private User leader;
 
     @ManyToMany
@@ -33,13 +33,9 @@ public class Team {
             joinColumns = @JoinColumn(name = "team_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
-    private Set<User>members=new HashSet<>();
+    private Set<User> members = new HashSet<>();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "problem_statement_id")
-    private ProblemStatement problemStatement;
-
-    public Team(){
+    public Team() {
 
     }
 
@@ -91,11 +87,4 @@ public class Team {
         this.members = members;
     }
 
-    public ProblemStatement getProblemStatement() {
-        return problemStatement;
-    }
-
-    public void setProblemStatement(ProblemStatement problemStatement) {
-        this.problemStatement = problemStatement;
-    }
 }

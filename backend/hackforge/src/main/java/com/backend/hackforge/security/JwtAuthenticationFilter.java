@@ -28,8 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             && authHeader.startsWith("Bearer ") && SecurityContextHolder.getContext()
                     .getAuthentication()==null){
             String token=authHeader.substring(7);
-            jwtService.validateAndExtractEmail(token)
-                    .flatMap(userRepository::findByEmail)
+            jwtService.validateAndExtractUserId(token)
+                    .map(userRepository::findById)
                     .ifPresent(user->{
                         SimpleGrantedAuthority authority=new SimpleGrantedAuthority("ROLE_"+user.getRole().name());
                         UsernamePasswordAuthenticationToken authentication=new UsernamePasswordAuthenticationToken(user.getEmail(),null, List.of(authority));

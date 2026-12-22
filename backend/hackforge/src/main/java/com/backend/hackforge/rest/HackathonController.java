@@ -8,6 +8,7 @@ import com.backend.hackforge.dto.response.SubmissionView;
 import com.backend.hackforge.service.HackathonService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -29,22 +30,22 @@ public class HackathonController {
 
     @PostMapping("/hackathons")
     @ResponseStatus(HttpStatus.CREATED)
-    public EventView create(@Valid @RequestBody CreateHackathonRequest request, Principal current){
-        return hackathonService.create(request,current.getName());
+    public EventView create(@Valid @RequestBody CreateHackathonRequest request, @AuthenticationPrincipal Long userId){
+        return hackathonService.create(request,userId);
     }
 
     @PutMapping("/hackathons/{id}")
-    public EventView updateJudges(@PathVariable("id") Long id, @Valid @RequestBody JudgeSelection selection,Principal current){
-        return hackathonService.replaceJudges(id,selection.judgeIds(),current.getName());
+    public EventView updateJudges(@PathVariable("id") Long id, @Valid @RequestBody JudgeSelection selection,@AuthenticationPrincipal Long userId){
+        return hackathonService.replaceJudges(id,selection.judgeIds(),userId);
     }
 
     @GetMapping("/hackathons/mine")
-    public List<EventView>mine(Principal current){
-        return hackathonService.mine(current.getName());
+    public List<EventView>mine(@AuthenticationPrincipal Long userId){
+        return hackathonService.mine(userId);
     }
 
     @GetMapping("/hackathons/{id}/submissions")
-    public List<SubmissionView>submissions(@PathVariable("id") Long id, Principal current){
-        return hackathonService.submissions(id,current.getName());
+    public List<SubmissionView>submissions(@PathVariable("id") Long id, @AuthenticationPrincipal Long userId){
+        return hackathonService.submissions(id,userId);
     }
 }

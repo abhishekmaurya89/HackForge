@@ -1,4 +1,4 @@
-package com.hackforge.backend.enums;
+package com.backend.hackforge.enums;
 
 public enum TaskStatus {
     TODO,

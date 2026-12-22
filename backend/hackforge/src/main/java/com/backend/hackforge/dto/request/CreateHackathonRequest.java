@@ -15,9 +15,9 @@ public record CreateHackathonRequest(
         @NotNull @Positive Integer maxTeamSize,
         @NotNull LocalDateTime registrationDeadline,
         @NotNull LocalDateTime startDate,
-        @NotNull LocalDateTime milestoneOneDeadLine,
-        @NotNull LocalDateTime milestoneTwoDeadLine,
         @NotNull LocalDateTime endDate,
-        Set<@NotNull  @Positive Long> judgeIds
+        Set<@NotNull  @Positive Long> judgeIds,
+        @NotBlank@Size(max = 2000) String problemStatement,
+        @NotBlank @Size(max = 1000) String expectedOutcome
         ) {
 }

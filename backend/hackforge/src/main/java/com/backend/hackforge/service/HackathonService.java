@@ -7,14 +7,13 @@ import com.backend.hackforge.dto.response.SubmissionView;
 import com.backend.hackforge.entity.Hackathon;
 import com.backend.hackforge.entity.Submission;
 import com.backend.hackforge.entity.User;
+import com.backend.hackforge.enums.UserRole;
 import com.backend.hackforge.repository.HackathonRepository;
 import com.backend.hackforge.repository.SubmissionRepository;
 import com.backend.hackforge.repository.UserRepository;
-import com.hackforge.backend.enums.MilestoneType;
-import com.hackforge.backend.enums.UserRole;
-import org.springframework.security.core.Authentication;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -26,141 +25,191 @@ import java.util.Locale;
 import java.util.Set;
 
 @Service
-@Transactional
+@Transactional(readOnly = true)
 public class HackathonService {
-    private final UserRepository users;
-    private final HackathonRepository events;
-    private final SubmissionRepository submissions;
 
-    public HackathonService(UserRepository users, HackathonRepository events, SubmissionRepository submissions) {
-        this.users = users;
-        this.events = events;
-        this.submissions = submissions;
+    private final UserRepository userRepository;
+    private final HackathonRepository hackathonRepository;
+    private final SubmissionRepository submissionRepository;
+
+    public HackathonService(UserRepository userRepository,
+                            HackathonRepository hackathonRepository,
+                            SubmissionRepository submissionRepository) {
+        this.userRepository = userRepository;
+        this.hackathonRepository = hackathonRepository;
+        this.submissionRepository = submissionRepository;
     }
 
     @PreAuthorize("hasRole('ORGANIZER')")
-    public List<JudgeOption>judges(String email){
-        List<User> matches=email==null||email.isBlank()?users.findByRole(UserRole.JUDGE):users.findByEmail(email.trim().toLowerCase(Locale.ROOT))
-                .filter(u->u.getRole()==UserRole.JUDGE).stream().toList();
-        return matches.stream().map(u->new JudgeOption(u.getId(),u.getName())).toList();
-    }
-
-    @Transactional
-    @PreAuthorize("hasRole('ORGANIZER')")
-    public EventView create(CreateHackathonRequest request, String caller){
-        if (!request.registrationDeadline().isBefore(request.startDate())
-                || !request.startDate().isBefore(request.endDate())
-                || !request.milestoneOneDeadLine().isBefore(request.milestoneTwoDeadLine())
-                || !request.milestoneTwoDeadLine().isBefore(request.endDate())
-        ){
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Deadlines must be chronological");
-        }
-
-        Hackathon event=new Hackathon();
-        event.setOrganizer(account(caller));
-        event.setTheme(request.theme().trim());
-        event.setTitle(request.title().trim());
-        event.setDescription(request.description());
-        event.setMaxTeamSize(request.maxTeamSize());
-        event.setRegistrationDeadline(request.registrationDeadline());
-        event.setMilestoneOneDeadline(request.milestoneOneDeadLine());
-        event.setMilestoneTwoDeadline(request.milestoneTwoDeadLine());
-        event.setStartDate(request.startDate());
-        event.setEndDate(request.endDate());
-        event.setAssignedJudges(resolveJudges(request.judgeIds()));
-        return view(events.save(event));
-    }
-
-    private User account(String caller) {
-        return users.findByEmail(caller.trim().toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "User not found"));
-    }
-
-    private Set<User> resolveJudges(Set<Long> ids) {
-        Set<User> result=new HashSet<>();
-        if (ids==null)return result;
-        for (Long id:ids){
-            User judge=users.findById(id);
-            if (judge==null||judge.getRole()!=UserRole.JUDGE){
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid judge ID");
-            }
-            result.add(judge);
-        }
-
-        return result;
-    }
-
-    @Transactional
-    @PreAuthorize("hasRole('ORGANIZER')")
-    public EventView replaceJudges(Long id, Set<Long> ids, String caller){
-        Hackathon event=events.findByIdForUpdate(id);
-        if (event==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Hackathon not found");
-        if (!event.getOrganizer().getEmail().equalsIgnoreCase(caller)){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"only owner can assign judges");
-        }
-        if (event.isResultPublished()){
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Result already published");
-        }
-        Set<User> selected = resolveJudges(ids);
-        event.getAssignedJudges().clear();
-        event.getAssignedJudges().addAll(selected);
-        return view(event);
-    }
-
-    @PreAuthorize("hasAnyRole('ORGANIZER,JUDGE')")
-    public List<EventView> mine(String caller){
-        User user=account(caller);
-        if(user.getRole()==UserRole.JUDGE){
-            return events.findByJudgeId(user.getId()).stream()
-                    .map(h->new EventView(h.getId(),h.getTitle(),List.of(user.getId())))
+    public List<JudgeOption> judges(String email) {
+        if (email == null || email.isBlank()) {
+            return userRepository.findByRole(UserRole.JUDGE).stream()
+                    .map(this::toJudgeOption)
                     .toList();
         }
-        return events.findByOrganizerId(user.getId()).stream().map(this::view).toList();
-    }
 
-    @PreAuthorize("hasAnyRole('ORGANIZER,JUDGE')")
-    public List<SubmissionView>submissions(Long id, String caller){
-        Hackathon event=events.findById(id);
-        if (event==null)throw  new ResponseStatusException(HttpStatus.NOT_FOUND,"Hackathon not found");
-        User user=account(caller);
-        boolean owner =user.getRole()==UserRole.ORGANIZER&&event.getOrganizer().getId().equals(user.getId());
-        if (!owner&&!assigned(event,user)){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"No access to this hackathon");
-        }
-        return submissions.findByHackathonId(id).stream()
-                .filter(s->owner||s.getMilestoneType()== MilestoneType.FINAL)
-                .map(s->new SubmissionView(s.getId(),s.getTeam().getName(),s.getMilestoneType(),s.getDescription(),s.getTechStack(),s.getGithubUrl(),s.getDemoUrl()))
+        return userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .filter(user -> user.getRole() == UserRole.JUDGE)
+                .map(this::toJudgeOption)
+                .stream()
                 .toList();
     }
 
-    public boolean canEvaluate(Authentication auth,String submissionId){
-        if (auth == null || auth.getAuthorities().stream()
-                .noneMatch(a -> "ROLE_JUDGE".equals(a.getAuthority()))) {
+    @Transactional
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public EventView create(CreateHackathonRequest request, Long organizerId) {
+        if (!request.registrationDeadline().isBefore(request.startDate())
+                || !request.startDate().isBefore(request.endDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deadlines must be chronological");
+        }
+
+        Hackathon hackathon = new Hackathon();
+        hackathon.setOrganizer(getUser(organizerId));
+        hackathon.setTitle(request.title().trim());
+        hackathon.setTheme(request.theme().trim());
+        hackathon.setDescription(request.description());
+        hackathon.setProblemStatement(request.problemStatement());
+        hackathon.setExpectedOutcome(request.expectedOutcome());
+        hackathon.setMaxTeamSize(request.maxTeamSize());
+        hackathon.setRegistrationDeadline(request.registrationDeadline());
+        hackathon.setStartDate(request.startDate());
+        hackathon.setEndDate(request.endDate());
+        hackathon.setAssignedJudges(resolveJudges(request.judgeIds()));
+
+        return toEventView(hackathonRepository.save(hackathon));
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public EventView replaceJudges(Long hackathonId, Set<Long> judgeIds, Long organizerId) {
+        Hackathon hackathon = hackathonRepository.findByIdForUpdate(hackathonId);
+        if (hackathon == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hackathon not found");
+        }
+        if (!hackathon.getOrganizer().getId().equals(organizerId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can assign judges");
+        }
+        if (hackathon.isResultPublished()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Result already published");
+        }
+        Set<User> selectedJudges = resolveJudges(judgeIds);
+        Set<User> assignedJudges = hackathon.getAssignedJudges();
+        assignedJudges.clear();
+        assignedJudges.addAll(selectedJudges);
+
+        return toEventView(hackathon);
+    }
+
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'JUDGE')")
+    public List<EventView> mine(Long userId) {
+        User user = getUser(userId);
+
+        if (user.getRole() == UserRole.JUDGE) {
+            // Each judge sees only their own assignment.
+            return hackathonRepository.findByJudgeId(userId).stream()
+                    .map(event -> new EventView(event.getId(), event.getTitle(), List.of(userId)))
+                    .toList();
+        }
+
+        return hackathonRepository.findByOrganizerId(userId).stream()
+                .map(this::toEventView)
+                .toList();
+    }
+
+    @PreAuthorize("hasAnyRole('ORGANIZER', 'JUDGE')")
+    public List<SubmissionView> submissions(Long hackathonId, Long userId) {
+        Hackathon hackathon = hackathonRepository.findById(hackathonId);
+        if (hackathon == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hackathon not found");
+        }
+
+        User user = getUser(userId);
+        boolean isOwner = user.getRole() == UserRole.ORGANIZER
+                && hackathon.getOrganizer().getId().equals(user.getId());
+
+        if (!isOwner && !isAssignedJudge(hackathon, userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "No access to this hackathon");
+        }
+
+        return submissionRepository.findByHackathonId(hackathonId).stream()
+                .map(this::toSubmissionView)
+                .toList();
+    }
+    public boolean canEvaluate(Authentication auth, String submissionId) {
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof Long judgeId)) {
+            return false;
+        }
+
+        boolean isJudge = auth.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_JUDGE".equals(authority.getAuthority()));
+        if (!isJudge) {
             return false;
         }
         long id;
         try {
-            id= Long.parseLong(submissionId);
-        }
-        catch (NumberFormatException e){
+            id = Long.parseLong(submissionId);
+        } catch (NumberFormatException ex) {
             return false;
         }
-        Submission submission=submissions.findById(id);
-        if (submission==null||submission.getMilestoneType()!=MilestoneType.FINAL)return false;
+        Submission submission = submissionRepository.findById(id);
+        if (submission == null) {
+            return false;
+        }
 
-        Hackathon event=submission.getTeam().getHackathon();
-        return !event.isResultPublished()&&!LocalDateTime.now().isBefore(event.getEndDate())&&assigned(event,account(auth.getName()));
+        Hackathon hackathon = submission.getTeam().getHackathon();
+        if (hackathon.isResultPublished() || LocalDateTime.now().isBefore(hackathon.getEndDate())) {
+            return false;
+        }
+
+        return isAssignedJudge(hackathon, judgeId);
+    }
+    private boolean isAssignedJudge(Hackathon hackathon, Long userId) {
+        return hackathon.getAssignedJudges().stream()
+                .anyMatch(judge -> judge.getId().equals(userId) && judge.getRole() == UserRole.JUDGE);
     }
 
-    private boolean assigned(Hackathon event, User user) {
-        return user.getRole()==UserRole.JUDGE && event.getAssignedJudges().stream()
-                .anyMatch(j->j.getId().equals(user.getId()));
+    private Set<User> resolveJudges(Set<Long> judgeIds) {
+        Set<User> judges = new HashSet<>();
+        if (judgeIds == null) {
+            return judges;
+        }
+        for (Long judgeId : judgeIds) {
+            User judge = userRepository.findById(judgeId);
+            if (judge == null || judge.getRole() != UserRole.JUDGE) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid judge ID");
+            }
+            judges.add(judge);
+        }
+        return judges;
+    }
+    private User getUser(Long userId) {
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "User not found");
+        }
+        return user;
     }
 
-    private EventView view(Hackathon event) {
-        return new EventView(event.getId(),event.getTitle(),event.getAssignedJudges().stream().map(User::getId).sorted().toList());
+    private JudgeOption toJudgeOption(User judge) {
+        return new JudgeOption(judge.getId(), judge.getName());
     }
 
+    private EventView toEventView(Hackathon hackathon) {
+        List<Long> judgeIds = hackathon.getAssignedJudges().stream()
+                .map(User::getId)
+                .sorted()
+                .toList();
 
+        return new EventView(hackathon.getId(), hackathon.getTitle(), judgeIds);
+    }
+    private SubmissionView toSubmissionView(Submission submission) {
+        return new SubmissionView(
+                submission.getId(),
+                submission.getTeam().getName(),
+                submission.getDescription(),
+                submission.getTechStack(),
+                submission.getGithubUrl(),
+                submission.getDemoUrl()
+        );
+    }
 }

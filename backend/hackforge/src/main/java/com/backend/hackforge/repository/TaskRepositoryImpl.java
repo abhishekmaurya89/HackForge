@@ -4,9 +4,11 @@ import com.backend.hackforge.entity.Task;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public class TaskRepositoryImpl implements TaskRepository{
 
     private final EntityManager entityManager;
@@ -31,7 +33,8 @@ public class TaskRepositoryImpl implements TaskRepository{
     public List<Task> findByTeamId(Long teamId) {
         TypedQuery<Task> query=entityManager.createQuery("select t from Task t "+"join fetch t.createdBy "+"join fetch t.assignedTo "+"where t.team.id=:teamId "+"order by t.dueDate asc",Task.class);
         query.setParameter("teamId",teamId);
-        return query.getResultList();
+        return query.getResultList()
+                .stream().findFirst().orElse(null);
     }
 
     @Override

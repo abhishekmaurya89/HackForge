@@ -4,9 +4,10 @@ import com.backend.hackforge.dto.request.LoginRequest;
 import com.backend.hackforge.dto.request.RegisterRequest;
 import com.backend.hackforge.dto.response.AuthResponse;
 import com.backend.hackforge.entity.User;
+import com.backend.hackforge.enums.UserRole;
 import com.backend.hackforge.repository.UserRepository;
 import com.backend.hackforge.security.JwtService;
-import com.hackforge.backend.enums.UserRole;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -42,7 +43,7 @@ public class AuthService {
         User user=new User();
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole(UserRole.PARTICIPANT);
+        user.setRole(role);
         user.setName(request.getName().trim());
         userRepository.save(user);
         return generateAuthResponse(user);
@@ -59,7 +60,7 @@ public class AuthService {
         return generateAuthResponse(user);
     }
     private AuthResponse generateAuthResponse(User user){
-        String token= jwtService.generateToken(user.getEmail());
+        String token= jwtService.generateToken(user.getId());
         return new AuthResponse(
                 user.getId(),
                 user.getName(),
