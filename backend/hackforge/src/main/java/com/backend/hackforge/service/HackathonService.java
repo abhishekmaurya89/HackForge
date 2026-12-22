@@ -1,6 +1,9 @@
 package com.backend.hackforge.service;
 
 import com.backend.hackforge.dto.request.CreateHackathonRequest;
+import com.backend.hackforge.dto.response.EventView;
+import com.backend.hackforge.dto.response.JudgeOption;
+import com.backend.hackforge.dto.response.SubmissionView;
 import com.backend.hackforge.entity.Hackathon;
 import com.backend.hackforge.entity.Submission;
 import com.backend.hackforge.entity.User;
@@ -35,10 +38,6 @@ public class HackathonService {
         this.submissions = submissions;
     }
 
-    public  record JudgeOption(Long id, String name){}
-    public record EventView(Long id, String title, List<Long> judgeIds){}
-    public record SubmissionView(Long id, String team, com.hackforge.backend.enums.MilestoneType milestoneType,String description, String techStack,String githubUrl, String demoUrl){}
-
     @PreAuthorize("hasRole('ORGANIZER')")
     public List<JudgeOption>judges(String email){
         List<User> matches=email==null||email.isBlank()?users.findByRole(UserRole.JUDGE):users.findByEmail(email.trim().toLowerCase(Locale.ROOT))
@@ -48,7 +47,7 @@ public class HackathonService {
 
     @Transactional
     @PreAuthorize("hasRole('ORGANIZER')")
-    public EventView create(CreateHackathonRequest request,String caller){
+    public EventView create(CreateHackathonRequest request, String caller){
         if (!request.registrationDeadline().isBefore(request.startDate())
                 || !request.startDate().isBefore(request.endDate())
                 || !request.milestoneOneDeadLine().isBefore(request.milestoneTwoDeadLine())
@@ -121,7 +120,7 @@ public class HackathonService {
     }
 
     @PreAuthorize("hasAnyRole('ORGANIZER,JUDGE')")
-    public List<SubmissionView>submissions(Long id,String caller){
+    public List<SubmissionView>submissions(Long id, String caller){
         Hackathon event=events.findById(id);
         if (event==null)throw  new ResponseStatusException(HttpStatus.NOT_FOUND,"Hackathon not found");
         User user=account(caller);
