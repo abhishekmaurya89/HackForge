@@ -3,6 +3,7 @@ package com.backend.hackforge.repository;
 
 import com.backend.hackforge.entity.Team;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
 
 import java.util.List;
@@ -49,5 +50,10 @@ public class TeamRepositoryImpl implements TeamRepository{
     @Override
     public Team update(Team team) {
         return entityManager.merge(team);
+    }
+
+    @Override
+    public Team findByIdForUpdate(Long id) {
+        return entityManager.find(Team.class,id, LockModeType.PESSIMISTIC_WRITE);
     }
 }

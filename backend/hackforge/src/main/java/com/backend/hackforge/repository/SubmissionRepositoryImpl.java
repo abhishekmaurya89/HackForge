@@ -6,6 +6,7 @@ import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import java.util.Collections;
 import java.util.List;
 
 @Repository
@@ -37,18 +38,10 @@ public class SubmissionRepositoryImpl implements SubmissionRepository {
     }
 
     @Override
-    public Submission findByTeamIdAndMilestoneType(Long teamId, MilestoneType milestoneType) {
-        TypedQuery<Submission>query=entityManager.createQuery("select s from Submission s "+"where s.team.id=:teamId "+"and s.milestoneType=:milestoneType "+"order by s.submittedAt asc",Submission.class);
-        query.setParameter("teamId",teamId);
-        query.setParameter("milestoneType",milestoneType);
-        return query.getSingleResult();
-    }
-
-    @Override
     public List<Submission> findByHackathonId(Long hackathonId) {
         TypedQuery<Submission>query=entityManager.createQuery("select s from Submission s "+"join fetch s.team "+"where s.team.hackathon.id=:hackathonId",Submission.class);
         query.setParameter("hackathonId",hackathonId);
-        return query.getResultList();
+        return Collections.singletonList(query.getResultList().stream().findFirst().orElse(null));
     }
 
     @Override

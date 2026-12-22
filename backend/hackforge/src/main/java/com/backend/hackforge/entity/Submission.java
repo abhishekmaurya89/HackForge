@@ -13,8 +13,8 @@ public class Submission {
     @Column(name = "id")
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "team_id",nullable = false)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_id",nullable = false,unique = true)
     private Team team;
 
     @Column(name = "description", nullable = false)

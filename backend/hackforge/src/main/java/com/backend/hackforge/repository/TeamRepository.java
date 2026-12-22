@@ -13,4 +13,5 @@ public interface TeamRepository {
      List<Team> findByHackathonId(Long hackathonId);
      Team findByHackathonIdAndUserId(Long hackathonId,Long userId);
      Team update(Team team);
+     Team findByIdForUpdate(Long id);
 }

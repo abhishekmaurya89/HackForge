@@ -9,7 +9,6 @@ public interface SubmissionRepository {
      Submission save(Submission submission);
      Submission findById(Long id);
      List<Submission> findByTeamId(Long teamId);
-     Submission findByTeamIdAndMilestoneType(Long teamId, MilestoneType milestoneType);
      List<Submission> findByHackathonId(Long hackathonId);
      Submission update(Submission submission);
 }
