@@ -8,7 +8,11 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "evaluations")
+@Table(name = "evaluations",
+uniqueConstraints = @UniqueConstraint(
+        name = "uk_evalution_judge",
+        columnNames = {"submission_id","judge_id"}
+))
 public class Evaluation {
 
     @Id
