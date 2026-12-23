@@ -3,9 +3,11 @@ package com.backend.hackforge.repository;
 import com.backend.hackforge.entity.Comment;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public class CommentRepositoryImpl implements CommentRepository{
     private final EntityManager entityManager;
     public CommentRepositoryImpl(EntityManager entityManager){
@@ -30,16 +32,28 @@ public class CommentRepositoryImpl implements CommentRepository{
     }
 
     @Override
-    public List<Comment> findByTaskId(Long taskId) {
-        TypedQuery<Comment>query=entityManager.createQuery("select c from Comment c "+"join fetch c.author "+"where c.task.id=:taskId "+"order by c.createdAt asc, c.id asc",Comment.class);
-        query.setParameter("taskId",taskId);
+    public List<Comment> findMentions(Long teamId, Long userId) {
+        TypedQuery<Comment>query=entityManager.createQuery(
+                "select distinct c from Comment c "+
+                        "join fetch c.author "+
+                        "join fetch c.mentionedUsers "+
+                        "join c.mentionedUsers m "+
+                        "where c.team.id=:teamId "+
+                        "and m.id=:userId "+
+                        "order by c.createdAt asc, c.id asc", Comment.class
+        );
+        query.setParameter("teamId",teamId);
+        query.setParameter("userId",userId);
         return query.getResultList();
     }
 
     @Override
     public void deleteById(Long id) {
         Comment comment=findById(id);
-        entityManager.remove(comment);
+        if (comment!=null){
+            entityManager.remove(comment);
+        }
+
     }
 
 }

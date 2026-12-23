@@ -31,7 +31,7 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request){
         UserRole role=switch (request.getRole()){
-            case "PARTICIPANT"->UserRole.PARTICIPANT;
+            case "PARTICIPANT"-> UserRole.PARTICIPANT;
             case "ORGANIZER"->UserRole.ORGANIZER;
             case "JUDGE"->UserRole.JUDGE;
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose Participant or Organizer");

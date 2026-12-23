@@ -3,6 +3,8 @@ package com.backend.hackforge.entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "comments")
@@ -21,12 +23,16 @@ public class Comment {
     private Team team;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "task_id")
-    private Task task;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "author_id",nullable = false)
     private User author;
+
+    @ManyToMany
+    @JoinTable(
+            name = "comment_mentions",
+            joinColumns = @JoinColumn(name = "comment_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<User>mentionedUsers=new HashSet<>();
 
     @Column(nullable = false,updatable = false)
     private LocalDateTime createdAt;
@@ -59,12 +65,12 @@ public class Comment {
         this.team = team;
     }
 
-    public Task getTask() {
-        return task;
+    public Set<User> getMentionedUsers() {
+        return mentionedUsers;
     }
 
-    public void setTask(Task task) {
-        this.task = task;
+    public void setMentionedUsers(Set<User> mentionedUsers) {
+        this.mentionedUsers = mentionedUsers;
     }
 
     public User getAuthor() {

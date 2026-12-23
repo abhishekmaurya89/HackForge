@@ -75,7 +75,7 @@ public class JwtService {
             key=Decoders.BASE64.decode(secret);
         }
         catch (DecodeException|IllegalArgumentException ex){
-            key=secret.getBytes(StandardCharsets.UTF_8)
+            key=secret.getBytes(StandardCharsets.UTF_8);
         }
         if (key.length<32){
             try {

@@ -1,5 +1,7 @@
 package com.backend.hackforge.dto.response;
-import com.hackforge.backend.enums.UserRole;
+
+import com.backend.hackforge.enums.UserRole;
+
 public class AuthResponse {
 
     private Long userId;

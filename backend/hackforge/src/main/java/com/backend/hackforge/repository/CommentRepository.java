@@ -10,6 +10,6 @@ public interface CommentRepository {
      Comment save(Comment comment);
      Comment findById(Long id);
      List<Comment>findByTeamId(Long teamId);
-     List<Comment>findByTaskId(Long taskId);
+     List<Comment>findMentions(Long teamId,Long userId);
      void deleteById(Long id);
 }
