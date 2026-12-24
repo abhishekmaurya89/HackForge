@@ -2,16 +2,14 @@ package com.backend.hackforge.rest;
 
 import com.backend.hackforge.dto.request.CreateHackathonRequest;
 import com.backend.hackforge.dto.request.JudgeSelection;
-import com.backend.hackforge.dto.response.EventView;
-import com.backend.hackforge.dto.response.JudgeOption;
-import com.backend.hackforge.dto.response.SubmissionView;
+import com.backend.hackforge.dto.response.*;
 import com.backend.hackforge.service.HackathonService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -24,8 +22,14 @@ public class HackathonController {
     }
 
     @GetMapping("/users/judges")
-    public List<JudgeOption>judges(@RequestParam(name = "email",required = false)String email){
+    public List<JudgeOption> judges(@RequestParam("email") @Email String email) {
         return hackathonService.judges(email);
+    }
+
+    @GetMapping("/hackathons/{id}/judges")
+    public JudgeAssignmentView assignedJudges(@PathVariable("id") Long id,
+                                              @AuthenticationPrincipal Long userId) {
+        return hackathonService.assignedJudges(id, userId);
     }
 
     @PostMapping("/hackathons")
@@ -47,5 +51,15 @@ public class HackathonController {
     @GetMapping("/hackathons/{id}/submissions")
     public List<SubmissionView>submissions(@PathVariable("id") Long id, @AuthenticationPrincipal Long userId){
         return hackathonService.submissions(id,userId);
+    }
+
+    @GetMapping("/hackathons")
+    public List<HackathonResponse> getAllHackathons(){
+        return hackathonService.getAllHackathons();
+    }
+
+    @GetMapping("/hackathons/{id}")
+    public HackathonResponse getHackathonById(@PathVariable("id") Long id){
+        return hackathonService.getHackathonById(id);
     }
 }

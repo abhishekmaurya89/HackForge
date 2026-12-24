@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class UserRepositoryImpl implements UserRepository{
@@ -39,9 +40,10 @@ public class UserRepositoryImpl implements UserRepository{
     }
 
     @Override
-    public List<User> findByRole(UserRole role) {
-        TypedQuery<User> query=entityManager.createQuery("select u from User u where u.role=:role",User.class);
-        query.setParameter("role",role);
-        return query.getResultList();
+    public List<User> findByIdsAndRole(Set<Long> ids, UserRole role) {
+        return entityManager.createQuery("select u from User u where u.id in :ids and u.role = :role", User.class)
+                .setParameter("ids", ids)
+                .setParameter("role", role)
+                .getResultList();
     }
 }

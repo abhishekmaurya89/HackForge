@@ -1,9 +1,7 @@
 package com.backend.hackforge.service;
 
 import com.backend.hackforge.dto.request.CreateHackathonRequest;
-import com.backend.hackforge.dto.response.EventView;
-import com.backend.hackforge.dto.response.JudgeOption;
-import com.backend.hackforge.dto.response.SubmissionView;
+import com.backend.hackforge.dto.response.*;
 import com.backend.hackforge.entity.Hackathon;
 import com.backend.hackforge.entity.Submission;
 import com.backend.hackforge.entity.User;
@@ -19,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -40,12 +39,39 @@ public class HackathonService {
         this.submissionRepository = submissionRepository;
     }
 
+    public List<HackathonResponse>getAllHackathons(){
+        return hackathonRepository.findAll().stream().map(this::toHackathonResponse).toList();
+    }
+
+    public HackathonResponse getHackathonById(Long hackathonId){
+        Hackathon hackathon=hackathonRepository.findById(hackathonId);
+        if (hackathon==null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Hackathon not found");
+        }
+        return toHackathonResponse(hackathon);
+    }
+
+    private HackathonResponse toHackathonResponse(Hackathon hackathon) {
+        boolean registrationOpen=LocalDateTime.now().isBefore(hackathon.getRegistrationDeadline());
+        return new HackathonResponse(
+                hackathon.getId(),
+                hackathon.getTitle(),
+                hackathon.getTheme(),
+                hackathon.getDescription(),
+                hackathon.getProblemStatement(),
+                hackathon.getExpectedOutcome(),
+                hackathon.getMaxTeamSize(),
+                hackathon.getRegistrationDeadline(),
+                hackathon.getStartDate(),
+                hackathon.getEndDate(),registrationOpen,
+                hackathon.isResultPublished()
+        );
+    }
+
     @PreAuthorize("hasRole('ORGANIZER')")
     public List<JudgeOption> judges(String email) {
         if (email == null || email.isBlank()) {
-            return userRepository.findByRole(UserRole.JUDGE).stream()
-                    .map(this::toJudgeOption)
-                    .toList();
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Judge email is required");
         }
 
         return userRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
@@ -53,6 +79,17 @@ public class HackathonService {
                 .map(this::toJudgeOption)
                 .stream()
                 .toList();
+    }
+
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public JudgeAssignmentView assignedJudges(Long hackathonId, Long organizerId) {
+        Hackathon hackathon = requireOwner(hackathonRepository.findById(hackathonId), organizerId);
+        List<JudgeOption> assigned = hackathon.getAssignedJudges().stream()
+                .map(this::toJudgeOption)
+                .sorted(Comparator.comparing(JudgeOption::id))
+                .toList();
+        return new JudgeAssignmentView(hackathon.getId(), hackathon.getTitle(), assigned,
+                hackathon.isResultPublished());
     }
 
     @Transactional
@@ -82,13 +119,7 @@ public class HackathonService {
     @Transactional
     @PreAuthorize("hasRole('ORGANIZER')")
     public EventView replaceJudges(Long hackathonId, Set<Long> judgeIds, Long organizerId) {
-        Hackathon hackathon = hackathonRepository.findByIdForUpdate(hackathonId);
-        if (hackathon == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hackathon not found");
-        }
-        if (!hackathon.getOrganizer().getId().equals(organizerId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can assign judges");
-        }
+        Hackathon hackathon = requireOwner(hackathonRepository.findByIdForUpdate(hackathonId), organizerId);
         if (hackathon.isResultPublished()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Result already published");
         }
@@ -168,19 +199,25 @@ public class HackathonService {
                 .anyMatch(judge -> judge.getId().equals(userId) && judge.getRole() == UserRole.JUDGE);
     }
 
+    private Hackathon requireOwner(Hackathon hackathon, Long organizerId) {
+        if (hackathon == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hackathon not found");
+        }
+        if (!hackathon.getOrganizer().getId().equals(organizerId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the owner can manage judges");
+        }
+        return hackathon;
+    }
+
     private Set<User> resolveJudges(Set<Long> judgeIds) {
-        Set<User> judges = new HashSet<>();
-        if (judgeIds == null) {
-            return judges;
+        if (judgeIds == null || judgeIds.isEmpty()) {
+            return new HashSet<>();
         }
-        for (Long judgeId : judgeIds) {
-            User judge = userRepository.findById(judgeId);
-            if (judge == null || judge.getRole() != UserRole.JUDGE) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid judge ID");
-            }
-            judges.add(judge);
+        List<User> judges = userRepository.findByIdsAndRole(judgeIds, UserRole.JUDGE);
+        if (judges.size() != judgeIds.size()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid judge ID");
         }
-        return judges;
+        return new HashSet<>(judges);
     }
     private User getUser(Long userId) {
         User user = userRepository.findById(userId);
