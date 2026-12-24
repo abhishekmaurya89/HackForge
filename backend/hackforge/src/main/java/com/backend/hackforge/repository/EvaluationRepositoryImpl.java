@@ -1,5 +1,6 @@
 package com.backend.hackforge.repository;
 
+import com.backend.hackforge.dto.response.TeamScore;
 import com.backend.hackforge.entity.Evaluation;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
@@ -53,4 +54,11 @@ public class EvaluationRepositoryImpl implements EvaluationRepository{
     public Evaluation update(Evaluation evaluation) {
        return entityManager.merge(evaluation);
     }
+
+    @Override
+    public List<TeamScore> findTeamScores(Long hackathonId) {
+        return List.of();
+    }
+
+
 }

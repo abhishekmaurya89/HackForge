@@ -1,9 +1,8 @@
 package com.backend.hackforge.repository;
 
 import com.backend.hackforge.entity.User;
-import com.hackforge.backend.enums.UserRole;
+import com.backend.hackforge.enums.UserRole;
 
-import javax.swing.text.html.Option;
 import java.util.List;
 import java.util.Optional;
 

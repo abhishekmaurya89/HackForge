@@ -5,9 +5,11 @@ import com.backend.hackforge.entity.Team;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.TypedQuery;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public class TeamRepositoryImpl implements TeamRepository{
     private final EntityManager entityManager;
     public TeamRepositoryImpl(EntityManager entityManager){

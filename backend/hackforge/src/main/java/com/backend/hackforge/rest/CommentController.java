@@ -30,7 +30,7 @@ public class CommentController {
         return commentService.getComments(teamId,userId);
     }
 
-    @GetMapping("/teams/{teamId}/comments")
+    @GetMapping("/teams/{teamId}/comments/mentions")
     public List<CommentView> getMentions(@PathVariable("teamId") Long teamId, @AuthenticationPrincipal Long userId){
         return commentService.getMentions(teamId,userId);
     }

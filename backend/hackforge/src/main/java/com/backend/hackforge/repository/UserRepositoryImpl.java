@@ -1,7 +1,7 @@
 package com.backend.hackforge.repository;
 
 import com.backend.hackforge.entity.User;
-import com.hackforge.backend.enums.UserRole;
+import com.backend.hackforge.enums.UserRole;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.TypedQuery;
 import org.springframework.beans.factory.annotation.Autowired;

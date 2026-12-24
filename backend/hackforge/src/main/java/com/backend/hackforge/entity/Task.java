@@ -1,7 +1,7 @@
 package com.backend.hackforge.entity;
 
-import com.hackforge.backend.enums.TaskPriority;
-import com.hackforge.backend.enums.TaskStatus;
+import com.backend.hackforge.enums.TaskPriority;
+import com.backend.hackforge.enums.TaskStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -30,6 +30,10 @@ public class Task {
 
     @Column(name = "dueDate",nullable = false)
     private LocalDateTime dueDate;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_id", nullable = false)
+    private Team team;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_to",nullable = false)
@@ -89,6 +93,14 @@ public class Task {
 
     public void setDueDate(LocalDateTime dueDate) {
         this.dueDate = dueDate;
+    }
+
+    public Team getTeam() {
+        return team;
+    }
+
+    public void setTeam(Team team) {
+        this.team = team;
     }
 
     public User getAssignedTo() {

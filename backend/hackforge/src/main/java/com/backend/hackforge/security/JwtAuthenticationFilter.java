@@ -32,7 +32,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     .map(userRepository::findById)
                     .ifPresent(user->{
                         SimpleGrantedAuthority authority=new SimpleGrantedAuthority("ROLE_"+user.getRole().name());
-                        UsernamePasswordAuthenticationToken authentication=new UsernamePasswordAuthenticationToken(user.getEmail(),null, List.of(authority));
+                        UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                                user.getId(), null, List.of(authority));
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     });
         }
