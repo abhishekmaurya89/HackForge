@@ -34,14 +34,7 @@ public class CommentRepositoryImpl implements CommentRepository{
     @Override
     public List<Comment> findMentions(Long teamId, Long userId) {
         TypedQuery<Comment>query=entityManager.createQuery(
-                "select distinct c from Comment c "+
-                        "join fetch c.author "+
-                        "join fetch c.mentionedUsers "+
-                        "join c.mentionedUsers m "+
-                        "where c.team.id=:teamId "+
-                        "and m.id=:userId "+
-                        "order by c.createdAt asc, c.id asc", Comment.class
-        );
+                "select distinct c from Comment c "+ "join fetch c.author "+ "join fetch c.mentionedUsers "+ "join c.mentionedUsers m "+ "where c.team.id=:teamId "+ "and m.id=:userId "+ "order by c.createdAt asc, c.id asc", Comment.class);
         query.setParameter("teamId",teamId);
         query.setParameter("userId",userId);
         return query.getResultList();
