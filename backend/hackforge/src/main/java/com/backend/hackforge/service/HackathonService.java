@@ -116,6 +116,13 @@ public class HackathonService {
         return toEventView(hackathonRepository.save(hackathon));
     }
 
+    @PreAuthorize("hasRole('PARTICIPANT')")
+    public List<HackathonResponse> getJoinedHackathons(Long id){
+        return hackathonRepository.findByParticipantId(id)
+                .stream().map(this::toHackathonResponse)
+                .toList();
+    }
+
     @Transactional
     @PreAuthorize("hasRole('ORGANIZER')")
     public EventView replaceJudges(Long hackathonId, Set<Long> judgeIds, Long organizerId) {

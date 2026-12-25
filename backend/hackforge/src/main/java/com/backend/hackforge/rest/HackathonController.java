@@ -62,4 +62,9 @@ public class HackathonController {
     public HackathonResponse getHackathonById(@PathVariable("id") Long id){
         return hackathonService.getHackathonById(id);
     }
+
+    @GetMapping("/participants/me/hackathons")
+    public List<HackathonResponse>getJoinedHackathons(@AuthenticationPrincipal Long userId){
+        return hackathonService.getJoinedHackathons(userId);
+    }
 }

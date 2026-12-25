@@ -58,4 +58,12 @@ public class HackathonRepositoryImpl implements HackathonRepository{
     public Hackathon update(Hackathon hackathon) {
         return entityManager.merge(hackathon);
     }
+
+    @Override
+    public List<Hackathon> findByParticipantId(Long userId) {
+        TypedQuery<Hackathon> query = entityManager.createQuery("select  distinct h from Team t "+ "join t.hackathon h " +"join t.members m " + "where m.id=:userId "+"order by h.startDate" , Hackathon.class);
+        query.setParameter("userId", userId);
+        return query.getResultList();
+    }
+
 }

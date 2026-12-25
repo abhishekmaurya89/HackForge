@@ -53,8 +53,8 @@ public class TeamService {
     public TeamResponse joinTeam(JoinTeamRequest request,Long userId){
         User user=getUser(userId,UserRole.PARTICIPANT);
         Team team=teamRepository.findByInviteCode(request.inviteCode().trim());
-        if (team==null){
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Invalid invite code");
+        if (team==null||!team.getHackathon().getId().equals(request.hackathonId())){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Invalid invite code for this hackathon");
         }
 
         Hackathon hackathon=validateRegistration(team.getHackathon().getId(),userId);

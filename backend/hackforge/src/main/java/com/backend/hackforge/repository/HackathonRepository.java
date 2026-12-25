@@ -14,4 +14,5 @@ public interface HackathonRepository {
      List<Hackathon> findByOrganizerId(Long organizerId);
      List<Hackathon> findByJudgeId(Long judgeId);
      Hackathon update(Hackathon hackathon);
+     List<Hackathon> findByParticipantId(Long userId);
 }
