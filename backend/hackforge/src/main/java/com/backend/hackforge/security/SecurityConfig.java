@@ -41,7 +41,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/auth/login","/api/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/users/judges","/api/hackathons/{id}/judges").hasRole("ORGANIZER")
-                        .requestMatchers(HttpMethod.PUT,"/api/hackathons/{id}").hasRole("ORGANIZER")
+                        .requestMatchers(HttpMethod.PUT,"/api/hackathons/{id}", "/api/hackathons/{id}/details").hasRole("ORGANIZER")
                         .requestMatchers(HttpMethod.POST,"/api/hackathons").hasRole("ORGANIZER")
                         .requestMatchers(HttpMethod.GET,"/api/hackathons/mine","/api/hackathons/{id}/submissions").hasAnyRole("JUDGE","ORGANIZER")
                         .requestMatchers(HttpMethod.GET,"/api/hackathons","/api/hackathons/{id}").permitAll()

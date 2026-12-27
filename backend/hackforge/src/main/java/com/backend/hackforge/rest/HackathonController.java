@@ -43,6 +43,12 @@ public class HackathonController {
         return hackathonService.replaceJudges(id,selection.judgeIds(),userId);
     }
 
+    @PutMapping("/hackathons/{id}/details")
+    public HackathonResponse updateDetails(@PathVariable Long id, @Valid @RequestBody CreateHackathonRequest request,
+                                            @AuthenticationPrincipal Long userId) {
+        return hackathonService.updateDetails(id, request, userId);
+    }
+
     @GetMapping("/hackathons/mine")
     public List<EventView>mine(@AuthenticationPrincipal Long userId){
         return hackathonService.mine(userId);

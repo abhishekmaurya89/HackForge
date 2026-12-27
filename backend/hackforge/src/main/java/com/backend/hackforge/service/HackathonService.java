@@ -103,13 +103,37 @@ public class HackathonService {
     @Transactional
     @PreAuthorize("hasRole('ORGANIZER')")
     public EventView create(CreateHackathonRequest request, Long organizerId) {
+        Hackathon hackathon = new Hackathon();
+        hackathon.setOrganizer(getUser(organizerId));
+        applyDetails(hackathon, request);
+        hackathon.setAssignedJudges(resolveJudges(request.judgeIds()));
+        return toEventView(hackathonRepository.save(hackathon));
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public HackathonResponse updateDetails(Long hackathonId, CreateHackathonRequest request, Long organizerId) {
+        Hackathon event = editableEvent(hackathonId, organizerId);
+        if (request.maxTeamSize() < event.getMaxTeamSize()
+                && hackathonRepository.hasLargerTeam(hackathonId, request.maxTeamSize())) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_CONTENT, "A registered team exceeds this limit");
+        }
+        boolean scheduleChanged = !event.getStartDate().equals(request.startDate())
+                || !event.getEndDate().equals(request.endDate());
+        if (scheduleChanged && hackathonRepository.conflictsWithSchedule(hackathonId, request.startDate(), request.endDate())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The new dates conflict with existing work");
+        }
+        // Assignments are managed separately and must survive edits from another tab.
+        applyDetails(event, request);
+        return toHackathonResponse(event);
+    }
+
+    private void applyDetails(Hackathon hackathon, CreateHackathonRequest request) {
         if (!request.registrationDeadline().isBefore(request.startDate())
                 || !request.startDate().isBefore(request.endDate())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deadlines must be chronological");
         }
 
-        Hackathon hackathon = new Hackathon();
-        hackathon.setOrganizer(getUser(organizerId));
         hackathon.setTitle(request.title().trim());
         hackathon.setTheme(request.theme().trim());
         hackathon.setDescription(request.description());
@@ -119,9 +143,6 @@ public class HackathonService {
         hackathon.setRegistrationDeadline(request.registrationDeadline());
         hackathon.setStartDate(request.startDate());
         hackathon.setEndDate(request.endDate());
-        hackathon.setAssignedJudges(resolveJudges(request.judgeIds()));
-
-        return toEventView(hackathonRepository.save(hackathon));
     }
 
     @PreAuthorize("hasRole('PARTICIPANT')")
@@ -131,13 +152,18 @@ public class HackathonService {
                 .toList();
     }
 
-    @Transactional
-    @PreAuthorize("hasRole('ORGANIZER')")
-    public EventView replaceJudges(Long hackathonId, Set<Long> judgeIds, Long organizerId) {
+    private Hackathon editableEvent(Long hackathonId, Long organizerId) {
         Hackathon hackathon = requireOwner(hackathonRepository.findByIdForUpdate(hackathonId), organizerId);
         if (hackathon.isResultPublished()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Result already published");
         }
+        return hackathon;
+    }
+
+    @Transactional
+    @PreAuthorize("hasRole('ORGANIZER')")
+    public EventView replaceJudges(Long hackathonId, Set<Long> judgeIds, Long organizerId) {
+        Hackathon hackathon = editableEvent(hackathonId, organizerId);
         Set<User> selectedJudges = resolveJudges(judgeIds);
         Set<User> assignedJudges = hackathon.getAssignedJudges();
         assignedJudges.clear();
@@ -151,7 +177,6 @@ public class HackathonService {
         User user = getUser(userId);
 
         if (user.getRole() == UserRole.JUDGE) {
-            // Each judge sees only their own assignment.
             return hackathonRepository.findByJudgeId(userId).stream()
                     .map(event -> new EventView(event.getId(), event.getTitle(), List.of(userId)))
                     .toList();
