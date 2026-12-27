@@ -31,7 +31,7 @@ public class TeamRepositoryImpl implements TeamRepository{
     public Team findByInviteCode(String inviteCode) {
         TypedQuery<Team>query=entityManager.createQuery("select t from Team t "+"where t.inviteCode=:inviteCode",Team.class);
         query.setParameter("inviteCode",inviteCode);
-        return query.getSingleResult();
+        return query.getSingleResultOrNull();
     }
 
     @Override
@@ -46,7 +46,7 @@ public class TeamRepositoryImpl implements TeamRepository{
         TypedQuery<Team>query=entityManager.createQuery("select t from Team t "+"join t.members m "+"where t.hackathon.id=:hackathonId "+"and m.id=:userId",Team.class);
         query.setParameter("hackathonId",hackathonId);
         query.setParameter("userId",userId);
-        return query.getSingleResult();
+        return query.getSingleResultOrNull();
     }
 
     @Override

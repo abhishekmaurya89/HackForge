@@ -3,6 +3,7 @@ package com.backend.hackforge.security;
 import com.backend.hackforge.repository.UserRepository;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -57,11 +58,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UrlBasedCorsConfigurationSource corsConfigurationSource(){
+    public UrlBasedCorsConfigurationSource corsConfigurationSource(
+            @Value("${hackforge.frontend-origin:http://localhost:5173}") String frontendOrigin) {
         CorsConfiguration configuration=new CorsConfiguration();
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
-        );
+        configuration.setAllowedOrigins(List.of(frontendOrigin));
         configuration.setAllowedMethods(
                 List.of("GET","PUT","POST","DELETE","PATCH")
         );

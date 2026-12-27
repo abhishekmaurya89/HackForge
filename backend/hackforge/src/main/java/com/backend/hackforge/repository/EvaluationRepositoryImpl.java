@@ -57,8 +57,20 @@ public class EvaluationRepositoryImpl implements EvaluationRepository{
 
     @Override
     public List<TeamScore> findTeamScores(Long hackathonId) {
-        return List.of();
+        TypedQuery<TeamScore>query=entityManager.createQuery(
+                "select new com.backend.hackforge.dto.response.TeamScore("
+                        +"t.id, t.name, sum(e.implementationScore + e.designScore + e.impactScore), count(e.id)) "
+                        +"from Submission s "
+                        +"join s.team t "
+                        +"join t.hackathon h "
+                        +"left join h.assignedJudges j "
+                        +"left join Evaluation e on e.submission=s and e.judge=j "
+                        +"where h.id=:hackathonId "
+                        +"group by t.id, t.name "
+                        +"order by count(e.id) desc, "
+                        +"sum(e.implementationScore + e.designScore + e.impactScore) desc, t.id", TeamScore.class);
+        query.setParameter("hackathonId",hackathonId);
+        return query.getResultList();
     }
-
 
 }

@@ -15,17 +15,16 @@ import java.util.Optional;
 import static org.springframework.http.HttpStatus.*;
 
 @Service
+@Transactional
 @PreAuthorize("hasRole('PARTICIPANT')")
 public class TaskService {
 
     private final TaskRepository taskRepository;
     private final TeamRepository teamRepository;
-    private final CommentRepository commentRepository;
 
-    public TaskService(TaskRepository taskRepository, TeamRepository teamRepository, CommentRepository commentRepository) {
+    public TaskService(TaskRepository taskRepository, TeamRepository teamRepository) {
         this.taskRepository = taskRepository;
         this.teamRepository = teamRepository;
-        this.commentRepository = commentRepository;
     }
     public TaskResponse createTask(Long teamId, TaskRequest request, Long userId) {
         Team team = getTeam(teamId);
@@ -61,7 +60,7 @@ public class TaskService {
     public void deleteTask(Long taskId, Long userId) {
         Task task = getTask(taskId);
         checkLeader(task.getTeam(), userId);
-        commentRepository.findByTeamId(taskId).forEach(comment -> comment.setTask(null));
+        taskRepository.findByTaskId(taskId).forEach(comment -> comment.setTask(null));
         taskRepository.deleteById(taskId);
     }
     private Team getTeam(Long teamId) {

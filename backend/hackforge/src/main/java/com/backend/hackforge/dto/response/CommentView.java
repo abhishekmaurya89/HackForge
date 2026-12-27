@@ -9,7 +9,6 @@ public record CommentView(
         Long authorId,
         String authorName,
         LocalDateTime createdAt,
-        List<MentionedUser>mentioedUsers
+        List<MentionedUser>mentionedUsers
 ) {
 }
-

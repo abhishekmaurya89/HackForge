@@ -8,7 +8,6 @@ import com.backend.hackforge.entity.Team;
 import com.backend.hackforge.repository.SubmissionRepository;
 import com.backend.hackforge.repository.TeamRepository;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,14 +40,14 @@ public class SubmissionService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"Submission deadline passed");
         }
 
-        Submission submission= (Submission) submissionRepository.findByTeamId(teamId);
+        Submission submission = submissionRepository.findByTeamId(teamId);
         if (submission==null){
             submission=new Submission();
             submission.setTeam(team);
             submission.setSubmittedAt(now);
         }
         else {
-            submission.setSubmittedAt(now);
+            submission.setUpdatedAt(now);
         }
         submission.setDescription(request.description().trim());
         submission.setDemoUrl(request.demoUrl().trim());
@@ -57,30 +56,18 @@ public class SubmissionService {
         if (submission.getId()==null){
             submissionRepository.save(submission);
         }
-        return toSubmissionView(submission);
+        return SubmissionView.from(submission);
     }
 
     @Transactional
     public SubmissionView getSubmission(Long teamId,Long userId){
         Team team=teamRepository.findById(teamId);
         validateTeamMember(team,userId);
-        Submission submission= (Submission) submissionRepository.findByTeamId(teamId);
+        Submission submission = submissionRepository.findByTeamId(teamId);
         if (submission==null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,"No submission found");
         }
-        return toSubmissionView(submission);
-    }
-
-    private SubmissionView toSubmissionView(Submission submission) {
-        return new SubmissionView(
-                submission.getId(),
-                submission.getTeam().getName(),
-                submission.getDescription(),
-                submission.getTechStack(),
-                submission.getGithubUrl(),
-                submission.getDemoUrl()
-        );
-
+        return SubmissionView.from(submission);
     }
 
     private void validateTeamMember(Team team, Long userId) {

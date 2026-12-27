@@ -26,8 +26,10 @@ public class CommentController {
     }
 
     @GetMapping("/teams/{teamId}/comments")
-    public List<CommentView> getComments(@PathVariable("teamId") Long teamId, @AuthenticationPrincipal Long userId){
-        return commentService.getComments(teamId,userId);
+    public List<CommentView> getComments(@PathVariable("teamId") Long teamId,
+                                         @RequestParam(value = "taskId", required = false) Long taskId,
+                                         @AuthenticationPrincipal Long userId){
+        return commentService.getComments(teamId, taskId, userId);
     }
 
     @GetMapping("/teams/{teamId}/comments/mentions")

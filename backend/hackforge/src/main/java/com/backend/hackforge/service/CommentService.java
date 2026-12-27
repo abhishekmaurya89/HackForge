@@ -4,9 +4,11 @@ import com.backend.hackforge.dto.request.CommentRequest;
 import com.backend.hackforge.dto.response.CommentView;
 import com.backend.hackforge.dto.response.MentionedUser;
 import com.backend.hackforge.entity.Comment;
+import com.backend.hackforge.entity.Task;
 import com.backend.hackforge.entity.Team;
 import com.backend.hackforge.entity.User;
 import com.backend.hackforge.repository.CommentRepository;
+import com.backend.hackforge.repository.TaskRepository;
 import com.backend.hackforge.repository.TeamRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,10 +26,13 @@ public class CommentService {
 
     private final CommentRepository commentRepository;
     private final TeamRepository teamRepository;
+    private final TaskRepository taskRepository;
 
-    public CommentService(CommentRepository commentRepository, TeamRepository teamRepository) {
+    public CommentService(CommentRepository commentRepository, TeamRepository teamRepository,
+                          TaskRepository taskRepository) {
         this.commentRepository = commentRepository;
         this.teamRepository = teamRepository;
+        this.taskRepository = taskRepository;
     }
 
     @Transactional
@@ -39,17 +44,30 @@ public class CommentService {
         comment.setContent(request.content().trim());
         comment.setAuthor(author);
         comment.setTeam(team);
+        if (request.taskId() != null) {
+            comment.setTask(requireTeamTask(teamId, request.taskId()));
+        }
         comment.setMentionedUsers(mentions);
         comment.setCreatedAt(LocalDateTime.now());
         commentRepository.save(comment);
         return toCommentView(comment);
     }
 
-    public List<CommentView> getComments(Long teamId,Long userId){
+    private Task requireTeamTask(Long teamId, Long taskId) {
+        Task task = taskRepository.findById(taskId);
+        if (task == null || !task.getTeam().getId().equals(teamId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found for this team");
+        }
+        return task;
+    }
+
+    public List<CommentView> getComments(Long teamId, Long taskId, Long userId){
         Team team=teamRepository.findById(teamId);
         getTeamMember(team,userId);
-        return commentRepository.findByTeamId(teamId)
-                .stream()
+        List<Comment> comments = taskId == null
+                ? commentRepository.findByTeamId(teamId)
+                : taskRepository.findByTaskId(requireTeamTask(teamId, taskId).getId());
+        return comments.stream()
                 .map(this::toCommentView)
                 .toList();
     }

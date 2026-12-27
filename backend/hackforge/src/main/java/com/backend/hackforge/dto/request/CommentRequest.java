@@ -9,6 +9,13 @@ import java.util.Set;
 
 public record CommentRequest(
         @NotBlank @Size(max = 2000) String content,
-        Set<Long> mentionedUserIds
+        @Positive Long taskId,
+        Set<@NotNull @Positive Long> mentionedUserIds
+
 ) {
+    public CommentRequest {
+        if (mentionedUserIds == null) {
+            mentionedUserIds = Set.of();
+        }
+    }
 }

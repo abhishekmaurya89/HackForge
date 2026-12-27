@@ -53,6 +53,27 @@ public class HackathonController {
         return hackathonService.submissions(id,userId);
     }
 
+    @GetMapping("/hackathons/{id}/evaluation-progress")
+    public List<EvaluationProgressView> evaluationProgress(@PathVariable Long id, @AuthenticationPrincipal Long userId) {
+        return hackathonService.evaluationProgress(id, userId);
+    }
+
+    @GetMapping("/hackathons/{id}/leaderboard/preview")
+    public LeaderboardView preview(@PathVariable Long id, @AuthenticationPrincipal Long userId) {
+        return hackathonService.preview(id, userId);
+    }
+
+    @GetMapping("/hackathons/{id}/leaderboard")
+    public LeaderboardView leaderboard(@PathVariable Long id) {
+        return hackathonService.publishedLeaderboard(id);
+    }
+
+    @PostMapping("/hackathons/{id}/publish-results")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void publishResults(@PathVariable Long id, @AuthenticationPrincipal Long userId) {
+        hackathonService.publishResults(id, userId);
+    }
+
     @GetMapping("/hackathons")
     public List<HackathonResponse> getAllHackathons(){
         return hackathonService.getAllHackathons();

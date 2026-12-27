@@ -8,7 +8,7 @@ import java.util.List;
 public interface SubmissionRepository {
      Submission save(Submission submission);
      Submission findById(Long id);
-     List<Submission> findByTeamId(Long teamId);
+     Submission findByTeamId(Long teamId);
      List<Submission> findByHackathonId(Long hackathonId);
      Submission update(Submission submission);
 }

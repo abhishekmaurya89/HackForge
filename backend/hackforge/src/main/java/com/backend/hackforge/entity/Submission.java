@@ -17,7 +17,7 @@ public class Submission {
     @JoinColumn(name = "team_id",nullable = false,unique = true)
     private Team team;
 
-    @Column(name = "description", nullable = false)
+    @Column(name = "description", length = 2000, nullable = false)
     private String description;
 
     @Column(name = "techStack", nullable = false)
