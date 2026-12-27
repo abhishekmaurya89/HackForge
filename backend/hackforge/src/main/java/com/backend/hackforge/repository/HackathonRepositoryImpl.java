@@ -54,10 +54,7 @@ public class HackathonRepositoryImpl implements HackathonRepository{
         TypedQuery<Long> query = entityManager.createQuery(
                 "select h.id from Hackathon h " +
                         "where h.id = :id and (" +
-                        "exists (select t.id from Task t " +
-                        "where t.team.hackathon = h " +
-                        "and (t.dueDate < :startDate or t.dueDate > :endDate)) " +
-                        "or exists (select s.id from Submission s " +
+                        "exists (select s.id from Submission s " +
                         "where s.team.hackathon = h " +
                         "and (s.submittedAt < :startDate " +
                         "or s.submittedAt >= :endDate " +

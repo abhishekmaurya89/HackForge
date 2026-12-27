@@ -123,7 +123,6 @@ public class HackathonService {
         if (scheduleChanged && hackathonRepository.conflictsWithSchedule(hackathonId, request.startDate(), request.endDate())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "The new dates conflict with existing work");
         }
-        // Assignments are managed separately and must survive edits from another tab.
         applyDetails(event, request);
         return toHackathonResponse(event);
     }
