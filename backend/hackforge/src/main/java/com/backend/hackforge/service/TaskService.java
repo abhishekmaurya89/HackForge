@@ -2,6 +2,7 @@ package com.backend.hackforge.service;
 
 import com.backend.hackforge.dto.request.TaskRequest;
 import com.backend.hackforge.dto.request.TaskStatusRequest;
+import com.backend.hackforge.dto.response.TaskResponse;
 import com.backend.hackforge.entity.*;
 import com.backend.hackforge.repository.*;
 import org.springframework.security.access.prepost.PreAuthorize;

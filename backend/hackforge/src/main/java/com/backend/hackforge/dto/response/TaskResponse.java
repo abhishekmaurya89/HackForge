@@ -1,4 +1,4 @@
-package com.backend.hackforge.entity;
+package com.backend.hackforge.dto.response;
 
 import com.backend.hackforge.enums.TaskPriority;
 import com.backend.hackforge.enums.TaskStatus;

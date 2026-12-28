@@ -1,7 +1,7 @@
 package com.backend.hackforge.rest;
 import com.backend.hackforge.dto.request.TaskRequest;
 import com.backend.hackforge.dto.request.TaskStatusRequest;
-import com.backend.hackforge.entity.TaskResponse;
+import com.backend.hackforge.dto.response.TaskResponse;
 import com.backend.hackforge.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
