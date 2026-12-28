@@ -16,6 +16,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class JwtService {
@@ -25,6 +27,7 @@ public class JwtService {
     private final long expiration;
     private final JwtParser parser;
     private final SecretKey secretKey;
+    private final ConcurrentHashMap<Long, String> activeTokenIds = new ConcurrentHashMap<>();
 
     public JwtService(@Value("${jwt.secret}") String secret,
                       @Value("${jwt.expiration}") long expiration) {
@@ -41,13 +44,17 @@ public class JwtService {
             throw new IllegalArgumentException("Save the user before issuing a token");
         }
         Date now=new Date();
-        return Jwts.builder()
+        String tokenId = UUID.randomUUID().toString();
+        String token = Jwts.builder()
+                .id(tokenId)
                 .subject(userId.toString())
                 .issuer(ISSUER)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime()+expiration))
                 .signWith(secretKey,Jwts.SIG.HS256)
                 .compact();
+        activeTokenIds.put(userId, tokenId);
+        return token;
     }
 
     public Optional<Long> validateAndExtractUserId(String token) {
@@ -60,6 +67,10 @@ public class JwtService {
             String subject = claims.getSubject();
             long userId = Long.parseLong(subject);
             if (userId <= 0 || !Long.toString(userId).equals(subject)) {
+                return Optional.empty();
+            }
+            String tokenId = claims.getId();
+            if (tokenId == null || !tokenId.equals(activeTokenIds.get(userId))) {
                 return Optional.empty();
             }
             return Optional.of(userId);
