@@ -85,7 +85,7 @@ public class TaskService {
         Team team = task.getTeam();
         Hackathon hackathon = team.getHackathon();
         User assignee = team.getMembers().stream().filter(user -> user.getId().equals(request.assignedToId())).findFirst().orElseThrow(() -> new ResponseStatusException(BAD_REQUEST, "Invalid assignee"));
-        if (request.dueDate().isBefore(hackathon.getStartDate()) || request.dueDate().isAfter(hackathon.getEndDate())) {
+        if ( request.dueDate().isAfter(hackathon.getEndDate())) {
             throw new ResponseStatusException(BAD_REQUEST, "Invalid task deadline");
         }
         task.setTitle(request.title().trim());
