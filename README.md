@@ -38,4 +38,4 @@ If you're using the Maven wrapper:
 
 The Vue frontend is maintained in a separate repository.
 
-[HackForge Frontend](YOUR_FRONTEND_REPOSITORY_URL)
+[HackForge Frontend](https://github.com/abhishekmaurya89/Hackforge-frontend)
